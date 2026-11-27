@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>간이 청력 테스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #070b16;
+    --line: rgba(255,255,255,.09);
+    --surface: rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.08);
+    --text: #e9edf6;
+    --muted: #8f99b0;
+    --faint: #5f6a84;
+    --gold: #e3c995;
+    --gold-2: #b8955a;
+    --teal: #6ee7d0;
+    --rose: #fb7185;
+    --sky: #60a5fa;
+    --serif: 'Noto Serif KR', 'Iowan Old Style', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    -webkit-font-smoothing: antialiased; letter-spacing: -0.005em;
+  }
+  .serif { font-family: var(--serif); }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 배경 */
+  .bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(99,102,241,.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 20%, rgba(45,212,191,.10), transparent 60%),
+      linear-gradient(180deg, #070b16, #060914 60%, #04060d); }
+  .orb { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .5; animation: drift 22s ease-in-out infinite alternate; }
+  .orb.a { width: 380px; height: 380px; left: -120px; top: 40%; background: rgba(227,201,149,.14); }
+  .orb.b { width: 420px; height: 420px; right: -160px; top: 8%; background: rgba(96,165,250,.14); animation-delay: -8s; }
+  @keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(40px,-30px,0) scale(1.15); } }
+  .bg-fx::after { content:''; position:absolute; inset:0; opacity:.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* 카드 / 버튼 */
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+    border: 1px solid var(--line); border-radius: 26px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 40px 70px -40px rgba(0,0,0,.8); }
+  .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .h-title { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+  .tap { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 16px; font-weight: 600; transition: transform .18s, filter .18s, background .18s, box-shadow .18s; cursor: pointer; }
+  .btn-primary { background: linear-gradient(135deg, #f6e8c6 0%, #dcbc83 55%, #c49c5c 100%); color: #1b1407; box-shadow: 0 14px 34px -14px rgba(214,177,106,.65), 0 1px 0 rgba(255,255,255,.5) inset; }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0) scale(.99); }
+  .btn-primary:disabled { opacity: .3; cursor: not-allowed; box-shadow: none; transform: none; filter: grayscale(.4); }
+  .btn-ghost { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  .btn-ghost:hover { background: var(--surface-2); border-color: rgba(255,255,255,.16); }
+  .btn-dark { background: rgba(255,255,255,.08); border: 1px solid var(--line); color: var(--text); }
+  .btn-dark:hover { background: rgba(255,255,255,.13); }
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+  input[type=checkbox] { accent-color: #d9bd86; width: 17px; height: 17px; flex: none; }
+  .pill { display:inline-flex; align-items:center; gap:.4rem; padding:.28rem .7rem; border-radius:9999px; font-size:12px; font-weight:600; background: var(--surface-2); border:1px solid var(--line); }
+  .chip { display:inline-block; padding:.12rem .6rem; border-radius:9999px; font-size:12px; font-weight:600; border:1px solid rgba(255,255,255,.06); }
+
+  /* 화면 전환 */
+  .view { display: none; }
+  .view.active { display: block; animation: rise .5s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* 스텝바 */
+  .step { display:flex; align-items:center; gap:.45rem; color: var(--faint); font-size: 12px; }
+  .step .n { width: 22px; height: 22px; border-radius: 9999px; display:flex; align-items:center; justify-content:center; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); }
+  .step.on { color: var(--text); font-weight: 600; }
+  .step.on .n { background: linear-gradient(135deg,#f6e8c6,#c49c5c); color:#1b1407; border-color: transparent; box-shadow: 0 0 18px -2px rgba(227,201,149,.6); }
+  .step.done { color: var(--muted); }
+  .step.done .n { border-color: rgba(227,201,149,.5); color: var(--gold); }
+  .bar { width: 26px; height: 1px; background: var(--line); }
+  .bar.done { background: rgba(227,201,149,.55); }
+
+  /* 모드 카드 */
+  .mode-card { position: relative; cursor: pointer; display: block; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); transition: .2s; }
+  .mode-card:hover { background: var(--surface-2); }
+  .mode-card .chk { position:absolute; right:14px; top:14px; width:20px; height:20px; border-radius:9999px; border:1.5px solid var(--faint); display:flex; align-items:center; justify-content:center; font-size:11px; color:transparent; transition:.2s; }
+  .mode-card:has(input:checked) { border-color: rgba(227,201,149,.65); background: linear-gradient(180deg, rgba(227,201,149,.13), rgba(227,201,149,.03)); box-shadow: 0 0 0 1px rgba(227,201,149,.2), 0 20px 40px -24px rgba(227,201,149,.35); }
+  .mode-card:has(input:checked) .chk { background: var(--gold); border-color: var(--gold); color: #1b1407; font-weight: 800; }
+
+  /* 안내 박스 */
+  .notice { border: 1px solid rgba(250,204,21,.25); background: linear-gradient(180deg, rgba(250,204,21,.09), rgba(250,204,21,.03)); border-radius: 20px; color: #f1e3b0; }
+  .feature { display:flex; align-items:center; gap:.45rem; font-size:12px; color: var(--muted); }
+  .feature i { width:6px; height:6px; border-radius:9999px; background: var(--gold); box-shadow: 0 0 10px var(--gold); display:inline-block; }
+  .li-dot { list-style: none; position: relative; padding-left: 20px; }
+  .li-dot::before { content:''; position:absolute; left:2px; top:.62em; width:6px; height:6px; border-radius:9999px; background: var(--gold); opacity:.8; }
+
+  /* 검사 화면 */
+  .prog { height: 4px; border-radius: 9999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .prog > div { height: 100%; width: 0; border-radius: 9999px; background: linear-gradient(90deg, var(--gold-2), #f6e8c6); box-shadow: 0 0 14px rgba(227,201,149,.7); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .stage { --sc: #e3c995; position: relative; width: 240px; height: 240px; margin: 26px auto 18px; }
+  .ring { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid var(--sc); opacity: 0; animation: ripple 6s cubic-bezier(.2,.6,.3,1) infinite; }
+  .ring:nth-child(2) { animation-delay: 2s; } .ring:nth-child(3) { animation-delay: 4s; }
+  @keyframes ripple { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: .55; } 100% { transform: scale(1); opacity: 0; } }
+  .core { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 9999px;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), var(--sc) 48%, rgba(0,0,0,.55) 110%);
+    box-shadow: 0 0 70px -6px var(--sc), 0 0 0 8px rgba(255,255,255,.04), 0 0 0 9px rgba(255,255,255,.06);
+    display:flex; align-items:center; justify-content:center; animation: breathe 4s ease-in-out infinite; transition: background .4s, box-shadow .4s; }
+  .core span { font-family: var(--serif); font-size: 30px; font-weight: 700; color: rgba(8,10,20,.82); }
+  @keyframes breathe { 0%,100% { transform: scale(.94); } 50% { transform: scale(1.05); } }
+  #resp-btn { width: 100%; padding: 26px 0 22px; border-radius: 24px; border: 1px solid rgba(110,231,208,.38);
+    background: linear-gradient(180deg, rgba(110,231,208,.18), rgba(110,231,208,.05)); color: #d3fbf1; font-size: 1.3rem; font-weight: 700;
+    box-shadow: 0 20px 44px -26px rgba(110,231,208,.7), 0 1px 0 rgba(255,255,255,.08) inset; transition: transform .12s, background .12s, box-shadow .12s; }
+  #resp-btn small { display:block; margin-top:4px; font-size:11px; font-weight:500; opacity:.6; letter-spacing:.06em; }
+  #resp-btn.flash { background: linear-gradient(180deg, rgba(110,231,208,.6), rgba(110,231,208,.28)); transform: scale(.985); box-shadow: 0 0 46px -4px rgba(110,231,208,.75); }
+
+  /* 오버레이 */
+  #overlay { background: rgba(3,5,12,.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #ov-badge { --sc: #e3c995; width: 92px; height: 92px; margin: 0 auto 16px; border-radius: 9999px; display:flex; align-items:center; justify-content:center;
+    font-family: var(--serif); font-size: 38px; font-weight: 700; color: rgba(8,10,20,.85);
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), var(--sc) 50%, rgba(0,0,0,.5) 115%);
+    box-shadow: 0 0 60px -6px var(--sc), 0 0 0 8px rgba(255,255,255,.04); }
+
+  /* 결과 */
+  .ear-card { border: 1px solid var(--line); border-radius: 22px; padding: 18px 12px 16px; text-align: center; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); position: relative; overflow: hidden; }
+  .ear-card::before { content:''; position:absolute; inset:-40% -20% auto; height:70%; background: radial-gradient(closest-side, var(--gl, transparent), transparent); opacity:.16; pointer-events:none; }
+  .gauge { position: relative; width: 116px; height: 116px; margin: 8px auto 10px; }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge .v { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+  .gauge .v b { font-family: var(--serif); font-size: 30px; font-weight: 500; }
+  .gauge .v em { font-style: normal; font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .tbl { width: 100%; font-size: 14px; border-collapse: collapse; }
+  .tbl th { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--faint); text-transform: uppercase; padding: 6px 0; text-align: center; }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl td { padding: 9px 0; text-align: center; border-top: 1px solid var(--line); }
+  .ico { width: 22px; height: 22px; flex: none; border-radius: 9999px; display:flex; align-items:center; justify-content:center; font-size: 12px; font-weight: 800; margin-top: 1px; }
+  .ico.ok { background: rgba(74,222,128,.16); color: #4ade80; }
+  .ico.warn { background: rgba(250,204,21,.16); color: #facc15; }
+  .hist { width:100%; text-align:left; display:flex; justify-content:space-between; gap:10px; padding: 11px 14px; border-radius: 14px; border:1px solid var(--line); background: var(--surface); font-size: 13px; transition: .15s; }
+  .hist:hover { background: var(--surface-2); }
+  .agecell { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px 14px; }
+  .hfchip { border-radius: 14px; padding: 9px 14px; text-align: center; font-size: 11px; border: 1px solid rgba(255,255,255,.06); min-width: 64px; }
+  .hfchip b { display:block; font-size: 14px; margin-bottom: 1px; }
+  .hero-hf { border-radius: 24px; border: 1px solid rgba(227,201,149,.28); text-align: center; padding: 30px 12px;
+    background: radial-gradient(500px 220px at 50% 0%, rgba(227,201,149,.18), transparent 70%), rgba(255,255,255,.02); }
+  .tip { font-size: 12px; color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 16px; padding: 13px 15px; line-height: 1.65; }
+  #toast { background: rgba(20,26,44,.92); border: 1px solid var(--line); backdrop-filter: blur(12px); color: var(--text); box-shadow: 0 20px 40px -16px rgba(0,0,0,.8); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  @media print {
+    :root { --bg:#fff; --line:#d7dbe4; --surface:#f6f7fa; --surface-2:#eef0f5; --text:#111827; --muted:#4b5563; --faint:#6b7280; --gold:#8a6a2d; }
+    body { background:#fff; color:#111; }
+    .bg-fx, .no-print { display:none !important; }
+    .card, .ear-card { background:#fff !important; box-shadow:none !important; backdrop-filter:none; border-color:#d7dbe4 !important; }
+    .bt { filter: brightness(.55) saturate(1.3); }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="orb a"></div><div class="orb b"></div></div>
+
+<div class="max-w-2xl mx-auto px-4 pt-8 pb-10" style="padding-bottom:max(2.5rem,env(safe-area-inset-bottom))">
+
+  <header class="text-center mb-6 no-print">
+    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4" style="background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:0 0 40px -10px rgba(227,201,149,.5)">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e8c6"/><stop offset="1" stop-color="#c49c5c"/></linearGradient></defs>
+        <path d="M3 16h3M26 16h3M9 11v10M14 6v20M19 10v12M24 13v6" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="eyebrow mb-2">Hearing Screening</div>
+    <h1 class="h-title text-3xl sm:text-4xl">간이 청력 테스트</h1>
+    <p class="text-sm muted mt-3 leading-relaxed">주파수별 순음으로 좌우 청력을 대략 확인합니다.<br class="hidden sm:block"> 소리와 결과는 이 기기 안에서만 처리됩니다.</p>
+  </header>
+
+  <ol id="steps" class="flex items-center justify-center gap-2.5 mb-6 no-print"></ol>
+
+  <!-- 1. 안내 -->
+  <section id="v-intro" class="view active space-y-4">
+    <div class="notice p-4 text-sm leading-relaxed">
+      <b class="text-[#f6e8b8]">의료 진단이 아닙니다.</b> 일반 헤드폰은 소리 크기가 보정되어 있지 않아, 이 검사는 "1kHz 기준 상대 비교"로 추정한 <b>간이 선별 결과</b>입니다.
+      이명·어지럼·갑작스러운 청력 변화가 있으면 결과와 상관없이 이비인후과에서 청력검사를 받으세요.
+    </div>
+
+    <div class="card p-6">
+      <div class="eyebrow mb-1">Before you begin</div>
+      <h2 class="h-title text-xl mb-4">검사 전 준비</h2>
+      <ul class="text-sm space-y-2.5 muted leading-relaxed">
+        <li class="li-dot"><b class="text-[var(--text)]">유선 헤드폰·이어폰</b>을 쓰세요. 블루투스는 아주 작은 소리를 잘라 먹을 수 있습니다.</li>
+        <li class="li-dot">조용한 방에서 하고, 노이즈 캔슬링·이퀄라이저·공간음향은 끄세요.</li>
+        <li class="li-dot">기기 볼륨은 <b class="text-[var(--text)]">낮게</b> 시작합니다(다음 화면에서 맞춥니다).</li>
+        <li class="li-dot">소리가 <b class="text-[var(--text)]">아주 작게</b> 들릴 수 있습니다. 들렸다 싶으면 바로 버튼을 누르세요. 추측으로 누르면 정확도가 떨어집니다.</li>
+      </ul>
+      <div class="divider my-5"></div>
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        <span class="feature"><i></i>서버 전송 없음</span>
+        <span class="feature"><i></i>좌우 귀 개별 측정</span>
+        <span class="feature"><i></i>청력도 그래프</span>
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <div class="eyebrow mb-1">Test type</div>
+      <h2 class="h-title text-xl mb-4">검사 종류</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="mode-card">
+          <input type="radio" name="mode" value="std" class="sr-only" checked>
+          <span class="chk">✓</span>
+          <div class="font-semibold">표준 간이 검사</div>
+          <div class="text-xs muted mt-1.5 leading-relaxed">250Hz ~ 8kHz · 오른쪽/왼쪽 각각<br>약 6~8분 · 청력도 그래프 제공</div>
+        </label>
+        <label class="mode-card">
+          <input type="radio" name="mode" value="hf" class="sr-only">
+          <span class="chk">✓</span>
+          <div class="font-semibold">고음 가청 한계 테스트</div>
+          <div class="text-xs muted mt-1.5 leading-relaxed">8kHz ~ 20kHz · 양쪽 동시<br>약 2분 · 들리는 최고 주파수 확인</div>
+        </label>
+      </div>
+      <button id="btn-to-setup" class="btn btn-primary tap mt-5 w-full py-4 text-[15px]">다음 · 볼륨과 좌우 확인 →</button>
+    </div>
+
+    <div id="history-wrap" class="card p-6 hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="h-title text-lg">최근 기록</h2>
+        <button id="btn-clear-history" class="text-xs muted hover:text-rose-400 transition">기록 삭제</button>
+      </div>
+      <div id="history" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- 2. 준비 -->
+  <section id="v-setup" class="view space-y-4">
+    <div class="card p-6">
+      <div class="flex items-center gap-3 mb-3"><span class="pill num">01</span><h2 class="h-title text-xl">볼륨 맞추기</h2></div>
+      <ol class="text-sm muted space-y-2 mb-4 leading-relaxed">
+        <li class="li-dot">기기 볼륨을 <b class="text-[var(--text)]">가장 낮게</b> 내리고 헤드폰을 착용합니다.</li>
+        <li class="li-dot">아래 기준음을 재생하고, 볼륨을 <b class="text-[var(--text)]">천천히</b> 올려 "작지만 또렷하게" 들리는 곳에서 멈춥니다.</li>
+        <li class="li-dot">이후에는 <b class="text-[var(--text)]">볼륨을 절대 바꾸지 마세요.</b> (결과 기준이 달라집니다)</li>
+      </ol>
+      <button id="cal-toggle" class="btn btn-dark tap w-full py-3.5">▶ 기준음(1kHz) 재생</button>
+      <label class="flex items-start gap-2.5 mt-4 text-sm cursor-pointer"><input id="chk-vol" type="checkbox" class="mt-0.5">
+        <span class="muted">소리가 작지만 또렷하게 들리도록 맞췄고, 검사 중 볼륨을 바꾸지 않겠습니다.</span></label>
+    </div>
+
+    <div class="card p-6">
+      <div class="flex items-center gap-3 mb-3"><span class="pill num">02</span><h2 class="h-title text-xl">좌우 확인</h2></div>
+      <p class="text-sm muted mb-4">버튼을 눌러 해당 쪽 귀에서만 소리가 나는지 확인하세요.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="lr-l" class="btn tap py-3.5" style="border:1px solid rgba(96,165,250,.4);background:rgba(96,165,250,.1);color:#bcd6ff">왼쪽 소리</button>
+        <button id="lr-r" class="btn tap py-3.5" style="border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.1);color:#ffc2cb">오른쪽 소리</button>
+      </div>
+      <label class="flex items-start gap-2.5 mt-4 text-sm cursor-pointer"><input id="chk-lr" type="checkbox" class="mt-0.5">
+        <span class="muted">왼쪽·오른쪽 소리가 각각 맞는 귀에서 들립니다.</span></label>
+    </div>
+
+    <div class="tip">소리가 불편하게 크거나 귀가 아프면 즉시 중단하세요. 검사음은 안전을 위해 프로그램에서 상한이 제한됩니다.</div>
+    <div class="flex gap-3">
+      <button id="btn-back-intro" class="btn btn-ghost tap flex-1 py-3.5">이전</button>
+      <button id="btn-begin" disabled class="btn btn-primary tap flex-[2] py-3.5">검사 시작</button>
+    </div>
+  </section>
+
+  <!-- 3. 검사 -->
+  <section id="v-test" class="view">
+    <div class="card p-6 text-center">
+      <div class="flex items-center justify-between mb-4">
+        <span id="t-ear" class="pill"></span>
+        <span id="t-freq" class="text-xs muted num tracking-wider"></span>
+      </div>
+      <div class="prog"><div id="t-bar"></div></div>
+
+      <div id="stage" class="stage">
+        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+        <div class="core"><span id="t-side">♪</span></div>
+      </div>
+
+      <p id="t-msg" class="text-sm muted mb-6 leading-relaxed" aria-live="polite">
+        조용히 집중하세요. 아주 작은 소리라도 <b class="text-[var(--text)]">들렸다고 느끼면</b> 바로 버튼을 누르세요.<br>
+        <span class="text-xs" style="color:var(--faint)">화면에는 소리 신호가 표시되지 않습니다. 오직 귀로만 판단하세요.</span>
+      </p>
+
+      <button id="resp-btn" tabindex="-1" aria-label="소리가 들렸어요" class="tap">
+        들렸어요 <small>SPACE · ENTER</small>
+      </button>
+      <button id="btn-stop" class="tap mt-5 text-xs muted hover:text-rose-400 transition underline underline-offset-4">검사 중단</button>
+    </div>
+  </section>
+
+  <!-- 4. 결과 -->
+  <section id="v-result" class="view">
+    <div id="result-body"></div>
+  </section>
+
+  <footer class="text-center text-[11px] mt-10 no-print leading-relaxed" style="color:var(--faint)">
+    이 도구는 선별·참고용이며 의료기기가 아닙니다.<br>정확한 청력 평가는 전문 의료기관의 순음청력검사로 확인하세요.
+  </footer>
+</div>
+
+<!-- 안내 오버레이 -->
+<div id="overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="card p-7 max-w-sm w-full text-center" style="background:linear-gradient(180deg,rgba(28,34,56,.96),rgba(14,18,32,.96))">
+    <div id="ov-badge"></div>
+    <h3 id="ov-title" class="h-title text-2xl"></h3>
+    <p id="ov-text" class="muted mt-3 text-sm leading-relaxed"></p>
+    <button id="ov-btn" class="btn btn-primary tap mt-6 w-full py-3.5">시작</button>
+  </div>
+</div>
+
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] hidden max-w-[90vw] rounded-2xl text-sm px-5 py-3"></div>
+
+<script>
+'use strict';
+/* ================= 상수 ================= */
+const FREQS = [1000, 2000, 4000, 8000, 500, 250];         // 검사 순서 (1k 먼저 = 기준)
+const FREQS_SORTED = [250, 500, 1000, 2000, 4000, 8000];
+const HF_FREQS = [8000, 10000, 12000, 14000, 15000, 16000, 17000, 18000, 19000, 20000];
+// 헤드폰 기준 등가 역치 음압(RETSPL, TDH-39 계열 값을 단순화). 1kHz 대비 상대 보정에만 사용
+const RET = { 250: 25.5, 500: 11.5, 1000: 7, 2000: 9, 4000: 9.5, 8000: 13 };
+const MIN_DB = -90, MAX_DB = -10;      // 검사음 범위(dBFS). MAX_DB는 코드 레벨 하드 상한
+const CAL_DB = -50;                    // 볼륨 맞춤용 기준음
+const HF_DB = -12;                     // 고음 테스트 고정 레벨
+const BANDS = [
+  { max: 25,  name: '정상 범위',   c: '#4ade80', bg: 'rgba(74,222,128,.13)',  z: 'rgba(74,222,128,.08)' },
+  { max: 40,  name: '경도 저하',   c: '#facc15', bg: 'rgba(250,204,21,.13)',  z: 'rgba(250,204,21,.07)' },
+  { max: 55,  name: '중등도 저하', c: '#fb923c', bg: 'rgba(251,146,60,.14)',  z: 'rgba(251,146,60,.08)' },
+  { max: 70,  name: '중고도 저하', c: '#f87171', bg: 'rgba(248,113,113,.14)', z: 'rgba(248,113,113,.08)' },
+  { max: 999, name: '고도 이상',   c: '#c084fc', bg: 'rgba(192,132,252,.14)', z: 'rgba(192,132,252,.08)' },
+];
+const SIDE_COL = { R: '#fb7185', L: '#60a5fa', B: '#e3c995' };
+const HIST_KEY = 'hearing-test-history-v1';
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const band = v => BANDS.find(b => v <= b.max);
+const fmtF = f => f >= 1000 ? (f / 1000) + 'kHz' : f + 'Hz';
+const fmtDate = t => new Date(t).toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ================= 오디오 엔진 ================= */
+let ctx = null, master = null;
+const activeTones = new Set();
+
+function ensureCtx() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = 1;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+// side: 'L' | 'R' | 'B'  (패너 없이 채널 머저로 한쪽 귀에 전체 레벨을 보냄)
+function playTone({ freq, db, side = 'B', dur = 1.0 }) {
+  const c = ensureCtx();
+  db = Math.min(db, MAX_DB);                         // 안전 상한
+  const amp = Math.pow(10, db / 20);
+  const t0 = c.currentTime + 0.05;
+  const osc = c.createOscillator();
+  osc.type = 'sine'; osc.frequency.value = freq;
+  const g = c.createGain();
+  const ramp = 0.05;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(amp, t0 + ramp);
+  g.gain.setValueAtTime(amp, t0 + dur - ramp);
+  g.gain.linearRampToValueAtTime(0, t0 + dur);
+  const m = c.createChannelMerger(2);
+  if (side === 'L' || side === 'B') g.connect(m, 0, 0);
+  if (side === 'R' || side === 'B') g.connect(m, 0, 1);
+  osc.connect(g);
+  m.connect(master);
+  const node = { osc, g };
+  activeTones.add(node);
+  osc.onended = () => { activeTones.delete(node); try { m.disconnect(); g.disconnect(); } catch (e) {} };
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+function stopAllTones() {
+  for (const n of activeTones) {
+    try { n.g.gain.cancelScheduledValues(0); n.g.gain.value = 0; n.osc.stop(); } catch (e) {}
+  }
+  activeTones.clear();
+}
+
+/* ================= 화면 / UI ================= */
+const STEP_NAMES = ['안내', '준비', '검사', '결과'];
+const VIEW_STEP = { 'v-intro': 0, 'v-setup': 1, 'v-test': 2, 'v-result': 3 };
+function renderSteps(active) {
+  $('#steps').innerHTML = STEP_NAMES.map((n, i) =>
+    `<li class="step ${i < active ? 'done' : i === active ? 'on' : ''}"><span class="n">${i < active ? '✓' : i + 1}</span><span>${n}</span></li>${i < 3 ? `<li class="bar ${i < active ? 'done' : ''}"></li>` : ''}`).join('');
+}
+function show(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+  renderSteps(VIEW_STEP[id]);
+  window.scrollTo(0, 0);
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4500);
+}
+
+/* ================= 준비 화면 ================= */
+let calTimer = null;
+function stopCal() {
+  clearInterval(calTimer); calTimer = null; stopAllTones();
+  $('#cal-toggle').textContent = '▶ 기준음(1kHz) 재생';
+}
+function toggleCal() {
+  if (calTimer) return stopCal();
+  const beep = () => playTone({ freq: 1000, db: CAL_DB, side: 'B', dur: 0.6 });
+  beep(); calTimer = setInterval(beep, 1100);
+  $('#cal-toggle').textContent = '■ 정지';
+}
+function updateBegin() { $('#btn-begin').disabled = !($('#chk-vol').checked && $('#chk-lr').checked); }
+
+$('#btn-to-setup').onclick = () => { ensureCtx(); show('v-setup'); };
+$('#btn-back-intro').onclick = () => { stopCal(); show('v-intro'); };
+$('#cal-toggle').onclick = toggleCal;
+$('#lr-l').onclick = () => { stopCal(); playTone({ freq: 1000, db: CAL_DB, side: 'L', dur: 0.8 }); };
+$('#lr-r').onclick = () => { stopCal(); playTone({ freq: 1000, db: CAL_DB, side: 'R', dur: 0.8 }); };
+$('#chk-vol').onchange = updateBegin;
+$('#chk-lr').onchange = updateBegin;
+$('#btn-begin').onclick = () => { stopCal(); startTest(); };
+
+/* ================= 검사 엔진 ================= */
+let cur = null;
+let pendingResolve = null;
+let wakeLock = null;
+
+const chk = run => { if (run.cancelled) throw new Error('cancel'); };
+function setStatus(ear, freq, side) {
+  $('#t-ear').textContent = ear || '준비 중';
+  $('#t-freq').textContent = freq;
+  const s = side || 'B';
+  $('#stage').style.setProperty('--sc', SIDE_COL[s]);
+  $('#t-side').textContent = s === 'B' ? '♪' : s;
+}
+function setProgress(p) { $('#t-bar').style.width = Math.round(p * 100) + '%'; }
+
+function flash() {
+  const b = $('#resp-btn'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 140);
+}
+function onPress() {
+  const run = cur;
+  if (!run || run.cancelled || !run.active) return;
+  flash();
+  if (run.phase === 'wait') { run.stray++; return; }
+  if (run.phase === 'tone' && performance.now() - run.toneStart < 150) { run.stray++; return; }  // 너무 빠른 반응은 무효
+  run.pressed = true;
+}
+$('#resp-btn').addEventListener('pointerdown', e => { e.preventDefault(); onPress(); });
+document.addEventListener('keydown', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && cur && cur.active) { e.preventDefault(); if (!e.repeat) onPress(); }
+});
+document.addEventListener('keyup', e => {
+  if ((e.code === 'Space' || e.code === 'Enter') && cur && cur.active) e.preventDefault();
+});
+$('#btn-stop').onclick = () => abortTest('검사를 중단했습니다.');
+document.addEventListener('visibilitychange', () => { if (document.hidden && cur && !cur.cancelled) abortTest('화면이 전환되어 검사를 중단했습니다.'); });
+
+function abortTest(msg) {
+  if (cur) cur.cancelled = true;
+  stopAllTones();
+  if (pendingResolve) { pendingResolve(); pendingResolve = null; }
+  $('#overlay').classList.add('hidden'); $('#overlay').classList.remove('flex');
+  releaseWake();
+  show('v-intro'); renderHistory();
+  if (msg) toast(msg);
+}
+
+async function requestWake() { try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function releaseWake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+
+function promptUser(run, badge, title, text, btn) {
+  run.active = false;
+  const ob = $('#ov-badge');
+  ob.textContent = badge;
+  ob.style.setProperty('--sc', SIDE_COL[badge === 'R' || badge === 'L' ? badge : 'B']);
+  $('#ov-title').textContent = title;
+  $('#ov-text').textContent = text; $('#ov-btn').textContent = btn || '시작';
+  $('#overlay').classList.remove('hidden'); $('#overlay').classList.add('flex');
+  return new Promise(res => {
+    pendingResolve = res;
+    $('#ov-btn').onclick = () => { pendingResolve = null; res(); };
+  }).then(() => {
+    $('#overlay').classList.add('hidden'); $('#overlay').classList.remove('flex');
+    chk(run); run.active = true;
+  });
+}
+
+// 한 번의 제시: 대기(랜덤) → 소리(또는 무음 catch) → 응답 창. 반환: 눌렀는지
+async function trial(run, side, freq, db, isCatch) {
+  chk(run);
+  run.phase = 'wait'; run.pressed = false;
+  await sleep(600 + Math.random() * 1600); chk(run);
+  run.pressed = false; run.toneStart = performance.now(); run.phase = 'tone';
+  if (!isCatch) playTone({ freq, db, side, dur: 1.0 });
+  for (;;) {
+    await sleep(25); chk(run);
+    const el = performance.now() - run.toneStart;
+    if (el >= 1100) run.phase = 'window';
+    if (el >= 1100 && run.pressed) { await sleep(150); break; }
+    if (el >= 2200) break;
+  }
+  chk(run);
+  run.phase = 'wait';
+  if (isCatch) { run.catchTotal++; if (run.pressed) run.catchFalse++; }
+  return run.pressed;
+}
+
+function startLevel(run, side, f) {
+  const other = side === 'R' ? 'L' : 'R';
+  let s = -50;
+  if (run.thr[other][f] != null) s = run.thr[other][f] + 15;
+  else if (run.ref != null) s = run.ref + (RET[f] - RET[1000]) + 15;
+  return Math.round(Math.max(-75, Math.min(-20, s)) / 5) * 5;
+}
+
+// 수정 Hughson-Westlake: 들리면 -10, 안 들리면 +5, 상승 제시에서 같은 레벨 2회 응답 시 역치
+async function measure(run, side, f) {
+  let level = startLevel(run, side, f), last = 'start';
+  const stat = {};
+  let n = 0, lowHeard = null, lowAsc = null, maxMiss = 0;
+  while (n < 24) {
+    level = Math.max(MIN_DB, Math.min(MAX_DB, level));
+    if (n > 0 && Math.random() < 0.12) await trial(run, side, f, level, true);   // 무음 확인 시행
+    const heard = await trial(run, side, f, level, false); n++;
+    if (last === 'up') {
+      const s = stat[level] || (stat[level] = { t: 0, h: 0 });
+      s.t++; if (heard) s.h++;
+    }
+    if (heard) {
+      lowHeard = lowHeard === null ? level : Math.min(lowHeard, level);
+      if (last === 'up') {
+        lowAsc = lowAsc === null ? level : Math.min(lowAsc, level);
+        if (stat[level].h >= 2) return level;
+      }
+      if (level <= MIN_DB) return MIN_DB;
+      level -= 10; last = 'down'; maxMiss = 0;
+    } else {
+      if (level >= MAX_DB) { if (++maxMiss >= 2) return null; last = 'up'; }   // 최대에서도 안 들림
+      else { level += 5; last = 'up'; }
+    }
+  }
+  return lowAsc !== null ? lowAsc : lowHeard;
+}
+
+function reliabilityOf(r) {
+  const fa = r.catchFalse + Math.floor(r.stray / 2);
+  return fa <= 1 ? { label: '높음', c: '#4ade80', fa } : fa <= 3 ? { label: '보통', c: '#facc15', fa } : { label: '낮음', c: '#f87171', fa };
+}
+
+async function runStandard(run) {
+  run.thr = { R: {}, L: {} }; run.ref = null;
+  const total = FREQS.length * 2; let done = 0;
+  for (const side of ['R', 'L']) {
+    const name = side === 'R' ? '오른쪽 귀' : '왼쪽 귀';
+    setStatus(name, '', side);
+    await promptUser(run, side, name + ' 검사', '소리가 들리면 버튼을 누르세요. 아주 작은 소리가 나올 수 있으니 집중하세요.', name + ' 검사 시작');
+    for (const f of FREQS) {
+      setStatus(name, fmtF(f), side); setProgress(done / total);
+      const th = await measure(run, side, f);
+      run.thr[side][f] = th; done++; setProgress(done / total);
+      if (f === 1000) {
+        if (th === null && run.ref == null && side === 'R') throw new Error('nosound');
+        if (th !== null) run.ref = run.ref == null ? th : Math.min(run.ref, th);
+      }
+    }
+  }
+  const rel = reliabilityOf(run);
+  const rec = { t: Date.now(), type: 'std', thr: run.thr, rel, catchTotal: run.catchTotal, stray: run.stray };
+  saveHistory(rec); showStd(rec);
+}
+
+async function runHF(run) {
+  const nyq = ensureCtx().sampleRate / 2;
+  const list = HF_FREQS.filter(f => f < nyq * 0.92);
+  setStatus('양쪽 귀', '', 'B');
+  await promptUser(run, '♪', '고음 가청 한계 테스트', '높은 음부터 점점 더 높아집니다. 들리면 버튼을 누르세요. 안 들리는 음에서는 누르지 마세요.', '시작');
+  const items = []; let fails = 0;
+  for (let i = 0; i < list.length; i++) {
+    const f = list[i];
+    setStatus('양쪽 귀', fmtF(f), 'B'); setProgress(i / list.length);
+    let hits = 0, fa = 0;
+    for (const k of shuffle(['T', 'T', 'C'])) {
+      const h = await trial(run, 'B', f, HF_DB, k === 'C');
+      if (k === 'C') { if (h) fa++; } else if (h) hits++;
+    }
+    const s = (hits === 2 && fa === 0) ? 'yes' : (hits >= 1 && fa === 0) ? 'partial' : 'no';
+    items.push({ f, s });
+    fails = s === 'yes' ? 0 : fails + 1;
+    if (fails >= 2) break;
+  }
+  setProgress(1);
+  const rec = { t: Date.now(), type: 'hf', items, rel: reliabilityOf(run), nyq };
+  saveHistory(rec); showHF(rec);
+}
+
+async function startTest() {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  ensureCtx();
+  const run = cur = { cancelled: false, active: false, phase: 'wait', pressed: false, toneStart: 0, stray: 0, catchTotal: 0, catchFalse: 0 };
+  show('v-test'); setProgress(0); setStatus('', '', 'B');
+  requestWake();
+  try {
+    if (mode === 'std') await runStandard(run); else await runHF(run);
+  } catch (e) {
+    if (e.message === 'nosound') { abortTest('1kHz 소리가 최대 음량에서도 들리지 않았습니다. 연결과 볼륨을 확인하고 다시 시도하세요.'); }
+    else if (e.message !== 'cancel') { console.error(e); abortTest('오류가 발생했습니다: ' + e.message); }
+    return;
+  } finally {
+    run.active = false; run.cancelled = true; releaseWake(); stopAllTones();
+  }
+}
+
+/* ================= 기록 ================= */
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; } }
+function saveHistory(rec) {
+  try { const h = loadHistory(); h.unshift(rec); localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 10))); } catch (e) {}
+}
+function renderHistory() {
+  const h = loadHistory();
+  $('#history-wrap').classList.toggle('hidden', !h.length);
+  $('#history').innerHTML = h.map((r, i) => {
+    let sum = '';
+    if (r.type === 'std') {
+      const c = computeStd(r);
+      sum = c ? `표준 · 오른쪽 ${c.pta.R.limit ? '≥' : ''}${c.pta.R.v} / 왼쪽 ${c.pta.L.limit ? '≥' : ''}${c.pta.L.v} dB` : '표준 · 계산 불가';
+    } else {
+      const ys = r.items.filter(x => x.s === 'yes').map(x => x.f);
+      sum = '고음 · ' + (ys.length ? '약 ' + (Math.max(...ys) / 1000) + 'kHz' : '측정 불가');
+    }
+    return `<button data-i="${i}" class="hist tap"><span class="muted num">${fmtDate(r.t)}</span><span class="font-medium">${sum}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.hist').forEach(b => b.onclick = () => {
+    const r = loadHistory()[+b.dataset.i]; if (!r) return;
+    r.type === 'std' ? showStd(r, true) : showHF(r, true);
+  });
+}
+$('#btn-clear-history').onclick = () => { if (confirm('저장된 기록을 모두 삭제할까요?')) { localStorage.removeItem(HIST_KEY); renderHistory(); } };
+
+/* ================= 결과 계산 ================= */
+function computeStd(rec) {
+  const ones = [rec.thr.R[1000], rec.thr.L[1000]].filter(v => v != null);
+  if (!ones.length) return null;
+  const ref = Math.min(...ones);                       // 더 잘 들리는 귀의 1kHz = 0 dB HL 가정
+  const hl = { R: {}, L: {} };
+  for (const s of ['R', 'L']) for (const f of FREQS_SORTED) {
+    let th = rec.thr[s][f];
+    if (th === undefined) { hl[s][f] = null; continue; }
+    const limit = th === null; if (limit) th = MAX_DB;
+    let v = th - ref - (RET[f] - RET[1000]);
+    v = Math.max(-10, Math.round(v / 5) * 5);
+    hl[s][f] = { v, limit };
+  }
+  const pta = s => {
+    const a = [500, 1000, 2000, 4000].map(f => hl[s][f]).filter(Boolean);
+    return { v: Math.round(a.reduce((x, y) => x + y.v, 0) / a.length), limit: a.some(x => x.limit) };
+  };
+  return { ref, hl, pta: { R: pta('R'), L: pta('L') } };
+}
+
+function findings(rec, c) {
+  const out = [];
+  const ears = { R: '오른쪽', L: '왼쪽' };
+  for (const s of ['R', 'L']) {
+    const p = c.pta[s], b = band(p.v);
+    out.push({ t: p.v > 25 ? 'warn' : 'ok', m: `${ears[s]} 귀 평균(500·1k·2k·4k): ${p.limit ? '≥' : ''}${p.v} dB → ${b.name}${p.limit ? ' (측정 한계 이상일 수 있음)' : ''}` });
+  }
+  const dP = Math.abs(c.pta.R.v - c.pta.L.v);
+  let maxD = 0;
+  for (const f of [500, 1000, 2000, 4000]) maxD = Math.max(maxD, Math.abs(c.hl.R[f].v - c.hl.L[f].v));
+  if (dP >= 15 || maxD >= 25) out.push({ t: 'warn', m: `좌우 차이가 큽니다(평균 ${dP} dB, 최대 ${maxD} dB). 한쪽만 나쁜 경우 원인 확인이 필요하니 이비인후과 상담을 권합니다.` });
+  for (const s of ['R', 'L']) {
+    const hi = (c.hl[s][4000].v + c.hl[s][8000].v) / 2, lo = (c.hl[s][1000].v + c.hl[s][2000].v) / 2;
+    if (hi - lo >= 25) out.push({ t: 'warn', m: `${ears[s]} 귀는 고음(4k·8kHz) 쪽이 상대적으로 약합니다. 소음 노출이나 노화에서 흔한 패턴입니다.` });
+  }
+  if (rec.rel.label === '낮음') out.push({ t: 'warn', m: '무음 구간에서 버튼을 누른 횟수가 많아 신뢰도가 낮습니다. 조용한 곳에서 다시 검사해 보세요.' });
+  if (c.ref > -35) out.push({ t: 'warn', m: '기준음(1kHz)이 꽤 큰 소리여야 들렸습니다. 볼륨이 너무 낮았거나 1kHz 청력이 낮을 수 있습니다. 볼륨을 조금 올려 다시 검사해 보세요.' });
+  if (c.ref < -80) out.push({ t: 'warn', m: '기준음이 매우 작은 소리에서도 들렸습니다. 볼륨이 너무 높게 설정되었을 수 있어 검사 범위가 부정확합니다. 볼륨을 낮춰 다시 검사하세요.' });
+  const anyWarn = out.some(o => o.t === 'warn');
+  out.push({ t: anyWarn ? 'warn' : 'ok', m: anyWarn ? '위 항목 중 해당되는 것이 있으면 이비인후과에서 정밀 청력검사를 받아보세요.' : '이번 간이 검사에서는 뚜렷한 저하가 보이지 않았습니다. 다만 이 검사는 1kHz를 기준으로 한 상대 비교라서, 양쪽 모두 1kHz 청력이 낮은 경우는 놓칠 수 있습니다.' });
+  return out;
+}
+
+/* ================= 청력도 SVG ================= */
+function audiogramSVG(c) {
+  const W = 640, H = 420, m = { l: 58, r: 22, t: 40, b: 50 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, y0 = -10, y1 = 90;
+  const X = i => m.l + pw * (i + 0.5) / FREQS_SORTED.length;
+  const Y = v => m.t + ph * (v - y0) / (y1 - y0);
+  const zones = [[-10, 25, BANDS[0].z], [25, 40, BANDS[1].z], [40, 55, BANDS[2].z], [55, 70, BANDS[3].z], [70, 90, BANDS[4].z]];
+  const RC = '#fb7185', LC = '#60a5fa', BG = '#0a0f1f';
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" id="audiogram" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block" font-family="Pretendard Variable, Pretendard, sans-serif">`;
+  s += `<defs><linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101731"/><stop offset="1" stop-color="${BG}"/></linearGradient></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#bgG)"/>`;
+  zones.forEach(z => s += `<rect x="${m.l}" y="${Y(z[0])}" width="${pw}" height="${Y(z[1]) - Y(z[0])}" fill="${z[2]}"/>`);
+  for (let v = y0; v <= y1; v += 10) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    s += `<text x="${m.l - 10}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="#8f99b0">${v}</text>`;
+  }
+  FREQS_SORTED.forEach((f, i) => {
+    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    s += `<text x="${X(i)}" y="${H - m.b + 20}" font-size="12" text-anchor="middle" fill="#aeb7cc">${f >= 1000 ? f / 1000 + 'k' : f}</text>`;
+  });
+  s += `<text x="${m.l + pw / 2}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#6d7894" letter-spacing="1.5">FREQUENCY (Hz)</text>`;
+  s += `<text transform="translate(15 ${m.t + ph / 2}) rotate(-90)" font-size="11" text-anchor="middle" fill="#6d7894" letter-spacing="1.5">추정 청력 수준 (dB)</text>`;
+  const cols = { R: RC, L: LC };
+  for (const side of ['R', 'L']) {
+    const col = cols[side];
+    const pts = FREQS_SORTED.map((f, i) => c.hl[side][f] ? { i, ...c.hl[side][f] } : null).filter(Boolean);
+    const poly = pts.map(p => X(p.i) + ',' + Y(p.v)).join(' ');
+    s += `<polyline fill="none" stroke="${col}" stroke-opacity=".18" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>`;
+    s += `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" ${side === 'L' ? 'stroke-dasharray="6 4"' : ''} points="${poly}"/>`;
+    pts.forEach(p => {
+      const x = X(p.i), y = Y(p.v);
+      if (side === 'R') s += `<circle cx="${x}" cy="${y}" r="7" fill="${BG}" stroke="${col}" stroke-width="2.5"/>`;
+      else s += `<path d="M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (p.limit) s += `<path d="M${x} ${y + 11}v10m-4 -4l4 4l4 -4" fill="none" stroke="${col}" stroke-width="2"/>`;
+    });
+  }
+  s += `<circle cx="${m.l + 10}" cy="18" r="6" fill="${BG}" stroke="${RC}" stroke-width="2.5"/><text x="${m.l + 24}" y="22" font-size="12" fill="#cbd3e4">오른쪽</text>`;
+  s += `<path d="M${m.l + 92} 12l10 10m0 -10l-10 10" stroke="${LC}" stroke-width="2.8" stroke-linecap="round"/><text x="${m.l + 108}" y="22" font-size="12" fill="#cbd3e4">왼쪽</text>`;
+  s += `<text x="${W - m.r}" y="22" font-size="11" text-anchor="end" fill="#6d7894">▼ 최대 음량에서도 미응답(측정 한계)</text>`;
+  s += '</svg>';
+  return s;
+}
+
+function savePNG() {
+  const svg = $('#audiogram'); if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 840;
+    const g = cv.getContext('2d'); g.fillStyle = '#0a0f1f'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+      a.download = 'audiogram.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+
+/* ================= 결과 화면 ================= */
+function actionButtons(png) {
+  return `<div class="flex flex-wrap gap-2.5 mt-5 no-print">
+    ${png ? '<button id="btn-png" class="btn btn-ghost tap flex-1 min-w-[120px] py-3 text-sm">청력도 이미지 저장</button>' : ''}
+    <button id="btn-print" class="btn btn-ghost tap flex-1 min-w-[120px] py-3 text-sm">인쇄 / PDF</button>
+    <button id="btn-retry" class="btn btn-primary tap flex-1 min-w-[120px] py-3 text-sm">처음으로</button>
+  </div>`;
+}
+function bindActions() {
+  const p = $('#btn-png'); if (p) p.onclick = savePNG;
+  $('#btn-print').onclick = () => window.print();
+  $('#btn-retry').onclick = () => { renderHistory(); show('v-intro'); };
+}
+const chip = (o) => { if (!o) return '-'; const b = band(o.v); return `<span class="chip bt" style="background:${b.bg};color:${b.c}">${o.limit ? '≥' : ''}${o.v} dB</span>`; };
+
+function gauge(v, col) {
+  const r = 46, C = 2 * Math.PI * r, ratio = Math.max(0.05, Math.min(1, (90 - v) / 100));
+  return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * ratio).toFixed(1)} ${C.toFixed(1)}" style="filter:drop-shadow(0 0 6px ${col}99)"/></svg>`;
+}
+
+function showStd(rec, fromHistory) {
+  show('v-result');
+  const box = $('#result-body');
+  const c = computeStd(rec);
+  if (!c) { box.innerHTML = '<div class="card p-6 text-sm">기준음(1kHz)을 측정하지 못해 결과를 계산할 수 없습니다. 볼륨과 연결을 확인하고 다시 검사하세요.</div>' + actionButtons(false); bindActions(); return; }
+  const f = findings(rec, c);
+  const earCard = (s, name) => {
+    const p = c.pta[s], b = band(p.v), sc = SIDE_COL[s];
+    return `<div class="ear-card" style="--gl:${sc}">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold" style="color:${sc}"><span style="width:7px;height:7px;border-radius:9999px;background:${sc};box-shadow:0 0 10px ${sc}"></span>${name}</div>
+      <div class="gauge">${gauge(p.v, b.c)}<div class="v"><b class="bt" style="color:${b.c}">${p.limit ? '≥' : ''}${p.v}</b><em>dB</em></div></div>
+      <span class="chip bt" style="background:${b.bg};color:${b.c}">${b.name}</span></div>`;
+  };
+  box.innerHTML = `
+    <div class="card p-6">
+      <div class="flex items-end justify-between flex-wrap gap-2 mb-5">
+        <div><div class="eyebrow mb-1">Result</div><h2 class="h-title text-2xl">표준 간이 검사 결과</h2></div>
+        <div class="text-xs muted num">${fmtDate(rec.t)} · 신뢰도 <b class="bt" style="color:${rec.rel.c}">${rec.rel.label}</b></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-5">${earCard('R', '오른쪽 귀 평균')}${earCard('L', '왼쪽 귀 평균')}</div>
+      <div class="rounded-2xl overflow-hidden" style="border:1px solid var(--line)">${audiogramSVG(c)}</div>
+      <table class="tbl mt-5">
+        <thead><tr><th>주파수</th><th>오른쪽</th><th>왼쪽</th></tr></thead>
+        <tbody>${FREQS_SORTED.map(fr => `<tr><td class="num">${fmtF(fr)}</td><td>${chip(c.hl.R[fr])}</td><td>${chip(c.hl.L[fr])}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="text-[11px] mt-3 leading-relaxed" style="color:var(--faint)">값이 클수록 더 큰 소리가 필요했다는 뜻입니다. 25dB 이하를 정상 범위로 표시합니다. 5dB 단위 추정치입니다.</p>
+    </div>
+    <div class="card p-6 mt-4">
+      <h3 class="h-title text-lg mb-4">해석</h3>
+      <ul class="space-y-3 text-sm leading-relaxed">${f.map(o => `<li class="flex gap-3"><span class="ico ${o.t}">${o.t === 'ok' ? '✓' : '!'}</span><span class="muted" style="color:var(--text);opacity:.88">${o.m}</span></li>`).join('')}</ul>
+    </div>
+    <div class="tip mt-4"><b class="text-[var(--text)]">계산 방식</b> · 더 잘 들린 귀의 1kHz 역치를 0dB로 두고, 표준 헤드폰 기준값의 주파수별 차이를 보정해 상대적인 수준을 구했습니다. 헤드폰의 주파수 특성과 주변 소음에 따라 ±10dB 이상 달라질 수 있습니다.</div>
+    ${actionButtons(true)}`;
+  bindActions();
+}
+
+function showHF(rec) {
+  show('v-result');
+  const ys = rec.items.filter(i => i.s === 'yes').map(i => i.f);
+  const limit = ys.length ? Math.max(...ys) : null;
+  const partial = rec.items.filter(i => i.s === 'partial' && (limit === null || i.f > limit)).map(i => i.f);
+  const col = { yes: ['rgba(74,222,128,.13)', '#4ade80', '들림'], partial: ['rgba(250,204,21,.13)', '#facc15', '경계'], no: ['rgba(255,255,255,.04)', '#7c869f', '안 들림'] };
+  const ages = [['10대', '17 ~ 20kHz'], ['20대', '16 ~ 19kHz'], ['30대', '15 ~ 17kHz'], ['40대', '13 ~ 16kHz'], ['50대', '11 ~ 14kHz'], ['60대 이상', '9 ~ 12kHz']];
+  let note = '';
+  if (limit === null) note = '8kHz도 확실히 듣지 못했습니다. 볼륨이 너무 낮거나 장치가 고음을 잘 내지 못했을 수 있습니다. 표준 간이 검사로 확인해 보세요.';
+  else if (limit < 12000) note = '12kHz 아래에서 한계가 나왔습니다. 장치 영향도 있지만 고음 청력이 낮을 가능성이 있어 표준 간이 검사를 권합니다.';
+  else note = '일상 대화에서 중요한 음역은 대부분 8kHz 이하입니다. 고음 한계는 나이에 따라 자연스럽게 낮아집니다.';
+  $('#result-body').innerHTML = `
+    <div class="card p-6">
+      <div class="flex items-end justify-between flex-wrap gap-2 mb-5">
+        <div><div class="eyebrow mb-1">Result</div><h2 class="h-title text-2xl">고음 가청 한계 결과</h2></div>
+        <div class="text-xs muted num">${fmtDate(rec.t)} · 신뢰도 <b class="bt" style="color:${rec.rel.c}">${rec.rel.label}</b></div>
+      </div>
+      <div class="hero-hf mb-5">
+        <div class="eyebrow">Highest audible frequency</div>
+        <div class="serif mt-2 bt" style="font-size:3.6rem;line-height:1.1;font-weight:500;color:var(--gold)">${limit ? (limit / 1000) + '<span style="font-size:1.5rem;margin-left:4px">kHz</span>' : '<span style="font-size:1.8rem">측정 불가</span>'}</div>
+        ${partial.length ? `<div class="text-xs muted mt-2">경계(불확실): ${partial.map(fmtF).join(', ')}</div>` : ''}
+      </div>
+      <div class="flex flex-wrap gap-2 mb-4">
+        ${rec.items.map(i => `<div class="hfchip bt" style="background:${col[i.s][0]};color:${col[i.s][1]}"><b>${fmtF(i.f)}</b>${col[i.s][2]}</div>`).join('')}
+      </div>
+      <p class="text-sm muted leading-relaxed">${note}</p>
+    </div>
+    <div class="card p-6 mt-4">
+      <h3 class="h-title text-lg mb-4">연령대별 대략적인 가청 상한</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">${ages.map(a => `<div class="agecell"><div class="text-xs muted">${a[0]}</div><div class="font-semibold mt-0.5 num">${a[1]}</div></div>`).join('')}</div>
+      <p class="text-[11px] mt-3" style="color:var(--faint)">일반적으로 알려진 대략적 범위이며 개인차가 큽니다.</p>
+    </div>
+    <div class="tip mt-4">많은 이어폰·스피커는 16kHz 이상의 출력이 약하거나 없어서, 실제 청력보다 한계가 낮게 나올 수 있습니다. 기기의 샘플링 한계는 약 ${(rec.nyq / 1000).toFixed(1)}kHz입니다. 양쪽 귀를 동시에 검사하므로 좌우 차이는 알 수 없습니다.</div>
+    ${actionButtons(false)}`;
+  bindActions();
+}
+
+/* ================= 소리 들어보기 (Sound Lab) ================= */
+(function () {
+  try {
+    const css = `
+      .lab-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+      @media (min-width:560px) { .lab-grid { grid-template-columns:repeat(3,1fr); } }
+      .lab-f { position:relative; text-align:left; display:flex; flex-direction:column; gap:2px; padding:14px 14px 12px; border-radius:18px;
+        border:1px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; transition:.2s; }
+      .lab-f:hover:not(:disabled) { background:var(--surface-2); }
+      .lab-f .k { font-family:var(--serif); font-size:1.7rem; font-weight:500; line-height:1.15; }
+      .lab-f .k small { font-family:'Pretendard Variable',Pretendard,sans-serif; font-size:.78rem; margin-left:3px; color:var(--muted); font-weight:500; }
+      .lab-f .h { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+      .lab-f .d { font-size:11px; line-height:1.35; color:var(--faint); min-height:2.7em; margin-top:2px; }
+      .lab-f .st { font-size:11px; font-weight:700; color:var(--gold); margin-top:6px; letter-spacing:.04em; }
+      .lab-f.on { border-color:rgba(227,201,149,.7); background:linear-gradient(180deg,rgba(227,201,149,.16),rgba(227,201,149,.04));
+        box-shadow:0 0 0 1px rgba(227,201,149,.2), 0 18px 36px -22px rgba(227,201,149,.5); }
+      .lab-f:disabled { opacity:.32; cursor:not-allowed; }
+      .lab-seg { display:inline-flex; padding:4px; gap:4px; border-radius:14px; background:var(--surface); border:1px solid var(--line); }
+      .lab-seg button { padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600; color:var(--muted); transition:.2s; cursor:pointer; }
+      .lab-seg button.on { background:linear-gradient(135deg,#f6e8c6,#c49c5c); color:#1b1407; }
+      #lab-stage.off .ring { animation:none; opacity:0; }
+      #lab-stage.off .core { animation:none; filter:saturate(.35) brightness(.65); box-shadow:0 0 0 8px rgba(255,255,255,.03), 0 0 0 9px rgba(255,255,255,.05); }
+      #lab-stage { width:200px; height:200px; margin:6px auto 12px; }
+      #lab-vol { width:100%; accent-color:#d9bd86; }
+      #lab-khz span { font-size:1.3rem; margin-left:6px; color:var(--muted); }
+      @media print { #v-lab { display:none !important; } }
+    `;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+    const GROUPS = [
+      { title: '검사에 쓰는 주파수', sub: '표준 간이 검사의 6개 음', list: [
+        [250,  '낮은 음 · 피아노 가운데 도(261Hz) 부근'],
+        [500,  '낮은 음 · 모음 소리의 바탕'],
+        [1000, '중간 음 · 이 검사의 기준음'],
+        [2000, '말소리 또렷함 · 자음 구분에 중요'],
+        [4000, '높은 음 · 소음성 난청이 먼저 나타나는 대역'],
+        [8000, '높은 음 · 치찰음(ㅅ), 심벌즈']
+      ]},
+      { title: '고음 대역', sub: '고음 가청 한계 테스트의 음', list: [
+        [10000, '아주 높은 음 · 가늘고 날카로운 소리'],
+        [12000, '아주 높은 음 · 나이에 따라 약해지기 시작'],
+        [14000, '매우 높은 음 · 30대 이후 흐려질 수 있음'],
+        [15000, '매우 높은 음 · 이어폰마다 크기 차이가 큼'],
+        [16000, '모기 소리 부근 · 20대 이후 점점 안 들림'],
+        [17000, '모기 퇴치기 소리 대역'],
+        [18000, '성인 대부분 희미하거나 안 들림'],
+        [19000, '가청 한계 부근 · 대부분 안 들림'],
+        [20000, '가청 상한 · 기기도 잘 못 내는 영역']
+      ]}
+    ];
+    const DESC = {}; GROUPS.forEach(g => g.list.forEach(([f, d]) => DESC[f] = d));
+    const EAR_COL = { B: '#e3c995', L: '#60a5fa', R: '#fb7185' };
+    const EAR_NAME = { B: '양쪽', L: '왼쪽', R: '오른쪽' };
+    const LAB_MAX_DB = -20;            // 코드 레벨 안전 상한
+    const id = s => document.getElementById(s);
+    let lc = null, voice = null, ear = 'B', level = -45, autoT = null, built = false;
+
+    /* ---- 화면 골격 ---- */
+    const sec = document.createElement('section');
+    sec.id = 'v-lab'; sec.className = 'view space-y-4';
+    sec.innerHTML = `
+      <div class="card p-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="eyebrow mb-1">Sound Lab</div>
+            <h2 class="h-title text-2xl">소리 들어보기</h2>
+            <p class="text-sm muted mt-2 leading-relaxed">주파수 버튼을 눌러 소리를 켜고, 다시 누르면 꺼집니다. 검사 결과에는 반영되지 않는 시험 재생입니다.</p>
+          </div>
+          <button id="lab-back" class="btn btn-ghost tap px-4 py-2 text-sm shrink-0">← 돌아가기</button>
+        </div>
+      </div>
+
+      <div class="card p-6 text-center">
+        <div class="stage off" id="lab-stage"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="core"><span id="lab-core">♪</span></div></div>
+        <div id="lab-khz" class="serif num" style="font-size:3rem;line-height:1.1;font-weight:500;color:var(--gold)">대기 중</div>
+        <div id="lab-hz" class="text-sm muted mt-1 num">아래에서 소리를 골라 켜 보세요</div>
+        <div id="lab-desc" class="text-xs mt-2 min-h-[1.2em]" style="color:var(--faint)"></div>
+
+        <div class="divider my-5"></div>
+
+        <div class="flex flex-col items-center gap-4">
+          <div class="lab-seg" id="lab-ear">
+            <button class="tap on" data-ear="B">양쪽</button>
+            <button class="tap" data-ear="L">왼쪽</button>
+            <button class="tap" data-ear="R">오른쪽</button>
+          </div>
+          <div class="w-full max-w-sm">
+            <div class="flex justify-between text-xs muted mb-1.5"><span>작게</span><span id="lab-vol-v" class="num">음량 50%</span><span>크게</span></div>
+            <input id="lab-vol" type="range" min="-70" max="${LAB_MAX_DB}" step="1" value="${level}" aria-label="시험 재생 음량">
+          </div>
+          <button id="lab-stop" class="btn btn-dark tap px-6 py-2.5 text-sm">■ 모두 끄기</button>
+        </div>
+      </div>
+
+      <div class="card p-6"><div id="lab-groups"></div></div>
+
+      <div class="notice p-4 text-xs leading-relaxed">
+        <b>듣기 전에</b> · 기기 볼륨을 낮게 두고 소리를 켠 뒤 천천히 올리세요. 고음은 작게 들려도 귀에 부담이 될 수 있습니다. 한 번에 최대 30초까지 재생되고 자동으로 꺼집니다.
+        <span id="lab-note" class="block mt-1 opacity-80"></span>
+      </div>`;
+    const ref = id('v-result') || id('v-intro');
+    ref.parentNode.insertBefore(sec, ref.nextSibling);
+
+    /* ---- 진입 카드 (안내 화면) ---- */
+    const entry = document.createElement('button');
+    entry.id = 'lab-open';
+    entry.className = 'card tap w-full text-left p-5 flex items-center justify-between gap-4 hover:brightness-110 transition';
+    entry.innerHTML = `<div><div class="eyebrow mb-1">Sound Lab</div>
+      <div class="h-title text-lg">소리 들어보기</div>
+      <div class="text-xs muted mt-1">250Hz ~ 20kHz 주파수별 소리를 직접 켜고 꺼 보며 들어볼 수 있습니다</div></div>
+      <span class="serif" style="color:var(--gold);font-size:1.5rem">→</span>`;
+    const intro = id('v-intro'), hist = id('history-wrap');
+    if (hist && hist.parentNode === intro) intro.insertBefore(entry, hist); else intro.appendChild(entry);
+
+    /* ---- 오디오 ---- */
+    function ensure() {
+      if (!lc) lc = new (window.AudioContext || window.webkitAudioContext)();
+      if (lc.state === 'suspended') lc.resume();
+      return lc;
+    }
+    const gainOf = db => Math.pow(10, Math.min(db, LAB_MAX_DB) / 20);
+
+    function startVoice(f) {
+      const c = ensure();
+      endVoice();
+      const osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+      const g = c.createGain(); g.gain.value = 0;
+      const m = c.createChannelMerger(2);
+      if (ear !== 'R') g.connect(m, 0, 0);
+      if (ear !== 'L') g.connect(m, 0, 1);
+      osc.connect(g); m.connect(c.destination);
+      g.gain.setTargetAtTime(gainOf(level), c.currentTime, 0.02);
+      osc.start();
+      voice = { osc, g, m, f };
+      clearTimeout(autoT); autoT = setTimeout(stopAll, 30000);
+    }
+    function endVoice() {
+      if (!voice) return;
+      const v = voice; voice = null;
+      const t = lc.currentTime;
+      try {
+        v.g.gain.cancelScheduledValues(t);
+        v.g.gain.setValueAtTime(v.g.gain.value, t);
+        v.g.gain.setTargetAtTime(0, t, 0.02);
+      } catch (e) {}
+      setTimeout(() => {
+        try { v.osc.stop(); } catch (e) {}
+        try { v.osc.disconnect(); v.g.disconnect(); v.m.disconnect(); } catch (e) {}
+      }, 140);
+    }
+    function stopAll() { clearTimeout(autoT); endVoice(); render(); }
+
+    /* ---- 표시 ---- */
+    function render() {
+      const stage = id('lab-stage'), f = voice ? voice.f : null;
+      stage.style.setProperty('--sc', EAR_COL[ear]);
+      stage.classList.toggle('off', f === null);
+      if (f === null) {
+        id('lab-khz').textContent = '대기 중';
+        id('lab-hz').textContent = '아래에서 소리를 골라 켜 보세요';
+        id('lab-desc').textContent = '';
+      } else {
+        id('lab-khz').innerHTML = (f / 1000) + '<span>kHz</span>';
+        id('lab-hz').textContent = f.toLocaleString('ko-KR') + ' Hz · ' + EAR_NAME[ear] + ' 귀 재생 중';
+        id('lab-desc').textContent = DESC[f] || '';
+      }
+      id('lab-groups').querySelectorAll('.lab-f').forEach(b => {
+        if (b.disabled) return;
+        const on = f !== null && +b.dataset.f === f;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on);
+        b.querySelector('.st').textContent = on ? '■ 정지' : '▶ 재생';
+      });
+    }
+    function build() {
+      if (built) return; built = true;
+      const nyq = ensure().sampleRate / 2;
+      id('lab-groups').innerHTML = GROUPS.map(g => `
+        <div class="mb-7 last:mb-0">
+          <div class="flex items-baseline justify-between gap-2 mb-3">
+            <h3 class="h-title text-lg">${g.title}</h3><span class="text-[11px]" style="color:var(--faint)">${g.sub}</span>
+          </div>
+          <div class="lab-grid">${g.list.map(([f, d]) => {
+            const ok = f < nyq * 0.92;
+            return `<button class="lab-f tap" data-f="${f}" ${ok ? '' : 'disabled'} aria-pressed="false">
+              <span class="k num">${f / 1000}<small>kHz</small></span>
+              <span class="h">${f.toLocaleString('ko-KR')} Hz</span>
+              <span class="d">${d}</span>
+              <span class="st">${ok ? '▶ 재생' : '이 기기에선 재생 불가'}</span>
+            </button>`;
+          }).join('')}</div>
+        </div>`).join('');
+      id('lab-note').textContent = '이 기기의 재생 한계는 약 ' + (nyq / 1000).toFixed(1) + 'kHz입니다. 이어폰·스피커 성능에 따라 고음은 실제보다 작게 들리거나 아예 안 들릴 수 있습니다.';
+      id('lab-groups').addEventListener('click', e => {
+        const b = e.target.closest('.lab-f'); if (!b || b.disabled) return;
+        const f = +b.dataset.f;
+        if (voice && voice.f === f) stopAll(); else { startVoice(f); render(); }
+      });
+    }
+    function updateVol() {
+      id('lab-vol-v').textContent = '음량 ' + Math.round((level + 70) / (LAB_MAX_DB + 70) * 100) + '%';
+    }
+
+    /* ---- 이벤트 ---- */
+    entry.onclick = () => {
+      ensure(); build(); updateVol(); render();
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-lab'));
+      const steps = id('steps'); if (steps) steps.style.display = 'none';
+      window.scrollTo(0, 0);
+    };
+    id('lab-back').onclick = () => {
+      stopAll();
+      const steps = id('steps'); if (steps) steps.style.display = '';
+      show('v-intro');
+    };
+    id('lab-stop').onclick = stopAll;
+    id('lab-vol').oninput = e => {
+      level = Math.min(+e.target.value, LAB_MAX_DB); updateVol();
+      if (voice) voice.g.gain.setTargetAtTime(gainOf(level), lc.currentTime, 0.03);
+    };
+    id('lab-ear').addEventListener('click', e => {
+      const b = e.target.closest('button[data-ear]'); if (!b) return;
+      ear = b.dataset.ear;
+      id('lab-ear').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      if (voice) { const f = voice.f; startVoice(f); }
+      render();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && voice) stopAll(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && voice) stopAll(); });
+  } catch (err) { console.error('Sound Lab init failed', err); }
+})();
+
+/* ================= 초기화 ================= */
+renderSteps(0);
+renderHistory();
+</script>
+</body>
+</html>
