@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>고음 소리 들어보기 · 8~20kHz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #070b16; --line: rgba(255,255,255,.09); --surface: rgba(255,255,255,.045); --surface-2: rgba(255,255,255,.08);
+    --text: #e9edf6; --muted: #8f99b0; --faint: #5f6a84;
+    --gold: #e3c995; --gold-2: #b8955a; --rose: #fb7185; --sky: #60a5fa;
+    --serif: 'Noto Serif KR', 'Iowan Old Style', Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1100px 650px at 85% -10%, rgba(99,102,241,.17), transparent 60%),
+      radial-gradient(800px 560px at -10% 25%, rgba(45,212,191,.09), transparent 60%),
+      linear-gradient(180deg, #070b16, #04060d); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+    border: 1px solid var(--line); border-radius: 26px; padding: 24px;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 40px 70px -40px rgba(0,0,0,.8); }
+  .card + .card { margin-top: 16px; }
+  .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; margin-top: 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.65; margin-top: 8px; }
+  .center { text-align: center; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  /* 스테이지 */
+  .stage { --sc: #e3c995; position: relative; width: 230px; height: 230px; margin: 8px auto 14px; }
+  .ring { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid var(--sc); opacity: 0; animation: ripple 6s cubic-bezier(.2,.6,.3,1) infinite; }
+  .ring:nth-child(2) { animation-delay: 2s; } .ring:nth-child(3) { animation-delay: 4s; }
+  .stage.off .ring { animation: none; }
+  @keyframes ripple { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: .55; } 100% { transform: scale(1); opacity: 0; } }
+  .core { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 9999px;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), var(--sc) 48%, rgba(0,0,0,.55) 110%);
+    box-shadow: 0 0 70px -6px var(--sc), 0 0 0 8px rgba(255,255,255,.04), 0 0 0 9px rgba(255,255,255,.06);
+    display: flex; align-items: center; justify-content: center; animation: breathe 4s ease-in-out infinite; transition: filter .4s; }
+  .stage.off .core { animation: none; filter: grayscale(.85) brightness(.55); box-shadow: 0 0 0 8px rgba(255,255,255,.03), 0 0 0 9px rgba(255,255,255,.05); }
+  .core span { font-family: var(--serif); font-size: 30px; font-weight: 700; color: rgba(8,10,20,.82); }
+  @keyframes breathe { 0%,100% { transform: scale(.94); } 50% { transform: scale(1.05); } }
+
+  .khz { font-family: var(--serif); font-weight: 500; font-size: 3.4rem; line-height: 1.1; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .khz small { font-size: 1.2rem; margin-left: .3rem; color: var(--muted); font-weight: 300; }
+  .khz.idle { color: var(--faint); font-size: 2.2rem; }
+  .hz { color: var(--muted); font-size: 14px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .desc { color: var(--faint); font-size: 12px; margin-top: 6px; min-height: 1.3em; }
+
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 22px 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 16px; font-weight: 600; transition: transform .18s, filter .18s, background .18s; }
+  .btn-primary { background: linear-gradient(135deg, #f6e8c6 0%, #dcbc83 55%, #c49c5c 100%); color: #1b1407; padding: 14px 34px; font-size: 16px;
+    box-shadow: 0 14px 34px -14px rgba(214,177,106,.65), 0 1px 0 rgba(255,255,255,.5) inset; }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-primary.stop { background: rgba(255,255,255,.1); color: var(--text); box-shadow: none; border: 1px solid var(--line); }
+
+  /* 귀 선택 */
+  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .seg button { border: 0; background: transparent; padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--muted); transition: .2s; }
+  .seg button.on { background: var(--surface-2); color: var(--text); box-shadow: 0 0 0 1px rgba(227,201,149,.35); }
+
+  /* 슬라이더 */
+  .field { width: 100%; max-width: 380px; margin: 0 auto; }
+  .field + .field { margin-top: 18px; }
+  .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 9999px; background: rgba(255,255,255,.12); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 9999px; background: linear-gradient(135deg,#f6e8c6,#c49c5c); box-shadow: 0 0 0 5px rgba(227,201,149,.15); border: 0; }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 9999px; background: #dcbc83; border: 0; box-shadow: 0 0 0 5px rgba(227,201,149,.15); }
+
+  /* 주파수 그리드 */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  @media (min-width: 520px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .fb { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 14px 14px 12px; border-radius: 18px;
+    border: 1px solid var(--line); background: var(--surface); transition: .2s; min-height: 108px; }
+  .fb:hover:not(:disabled) { background: var(--surface-2); }
+  .fb .k { font-family: var(--serif); font-size: 1.55rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .fb .k small { font-size: .75rem; color: var(--muted); margin-left: 2px; font-weight: 300; }
+  .fb .h { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fb .d { font-size: 11px; color: var(--faint); line-height: 1.35; flex: 1; }
+  .fb .st { font-size: 11px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+  .fb.sel { border-color: rgba(227,201,149,.5); }
+  .fb.on { border-color: rgba(227,201,149,.75); background: linear-gradient(180deg, rgba(227,201,149,.16), rgba(227,201,149,.03));
+    box-shadow: 0 0 0 1px rgba(227,201,149,.2), 0 20px 40px -24px rgba(227,201,149,.4); }
+  .fb:disabled { opacity: .35; cursor: not-allowed; }
+
+  .notice { margin-top: 16px; border: 1px solid rgba(250,204,21,.25); background: linear-gradient(180deg, rgba(250,204,21,.09), rgba(250,204,21,.03));
+    border-radius: 20px; color: #f1e3b0; padding: 16px 18px; font-size: 12.5px; line-height: 1.7; }
+  .notice .small { display: block; margin-top: 6px; opacity: .8; }
+  footer { text-align: center; color: var(--faint); font-size: 11px; margin-top: 22px; }
+
+  @media (prefers-reduced-motion: reduce) { .ring, .core { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<main class="wrap">
+
+  <div class="card">
+    <div class="eyebrow">High Frequency</div>
+    <h1>고음 소리 들어보기</h1>
+    <p class="sub">8kHz부터 20kHz까지 주파수를 직접 켜고 꺼 보며 들어보세요. 버튼을 누르면 소리가 켜지고, 같은 버튼을 다시 누르면 꺼집니다. 검사 기능은 없는 청취 전용 페이지입니다.</p>
+  </div>
+
+  <div class="card center">
+    <div class="stage off" id="stage"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="core"><span id="core">♪</span></div></div>
+    <div id="khz" class="khz idle">대기 중</div>
+    <div id="hz" class="hz">주파수를 선택하세요</div>
+    <div id="desc" class="desc"></div>
+
+    <div style="margin-top:18px"><button id="main" class="btn btn-primary">▶ 재생</button></div>
+
+    <div class="divider"></div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:20px">
+      <div class="seg" id="ear" role="group" aria-label="재생할 귀">
+        <button data-ear="B" class="on">양쪽</button>
+        <button data-ear="L">왼쪽</button>
+        <button data-ear="R">오른쪽</button>
+      </div>
+
+      <div class="field">
+        <div class="row"><span>8 kHz</span><span id="fine-v" style="color:var(--text)">8 kHz 선택</span><span id="fine-max">20 kHz</span></div>
+        <input id="fine" type="range" min="8000" max="20000" step="100" value="8000" aria-label="주파수 미세 조절">
+      </div>
+
+      <div class="field">
+        <div class="row"><span>작게</span><span id="vol-v" style="color:var(--text)">음량 50%</span><span>크게</span></div>
+        <input id="vol" type="range" min="-70" max="-20" step="1" value="-45" aria-label="음량">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Frequencies</div>
+    <div class="sub" style="margin-top:4px">1kHz 단위로 바로 들어보기</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="notice">
+    <b>듣기 전에</b> · 기기 볼륨을 낮게 두고 소리를 켠 뒤 천천히 올리세요. 고음은 작게 들려도 귀에 부담이 될 수 있습니다. 한 번에 최대 30초까지 재생되고 자동으로 꺼지며, Esc 키나 "정지" 버튼으로 바로 끌 수 있습니다.
+    <span class="small">12kHz 이상이 안 들리는 것은 이어폰·스피커 성능이나 나이 때문일 수 있어, 곧바로 청력 문제를 뜻하지는 않습니다. <span id="note"></span></span>
+  </div>
+
+  <footer>이 페이지는 청력 검사가 아닌 소리 체험용입니다 · 소리는 이 기기 안에서만 생성됩니다</footer>
+</main>
+
+<script>
+'use strict';
+(() => {
+  const FREQS = [
+    [8000,  '치찰음 "ㅅ·ㅆ"이 또렷해지는 대역'],
+    [9000,  '공기감·밝은 음색'],
+    [10000, '심벌 소리가 반짝이는 대역'],
+    [11000, '아주 가는 금속성 소리'],
+    [12000, '노화에 따라 약해지기 시작'],
+    [13000, '가늘고 날카로운 소리'],
+    [14000, '전자기기 고주파와 비슷'],
+    [15000, '많은 성인이 흐려지는 구간'],
+    [16000, '모기 소리 부근'],
+    [17000, '청소년층에서 주로 들림'],
+    [18000, '매우 작게 들리는 대역'],
+    [19000, '이어폰 출력 한계에 근접'],
+    [20000, '일반적인 가청 상한']
+  ];
+  const MAX_DB = -20;               // 코드 레벨 안전 상한(dBFS)
+  const MIN_DB = -70;
+  const EAR_COL = { B: '#e3c995', L: '#60a5fa', R: '#fb7185' };
+  const EAR_NAME = { B: '양쪽', L: '왼쪽', R: '오른쪽' };
+  const $ = s => document.querySelector(s);
+
+  let ctx = null, voice = null, autoT = null;
+  let freq = 8000, ear = 'B', level = -45, nyqMax = 20000;
+
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  if (ctx) nyqMax = Math.min(20000, Math.floor(ctx.sampleRate / 2 * 0.92 / 100) * 100);
+  else $('#main').disabled = true;
+
+  const gainOf = db => Math.pow(10, Math.min(db, MAX_DB) / 20);
+  const fmtK = f => +(f / 1000).toFixed(1);
+
+  /* ---- 오디오 ---- */
+  function startVoice() {
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    endVoice(true);
+    const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+    const g = ctx.createGain(); g.gain.value = 0;
+    const m = ctx.createChannelMerger(2);
+    if (ear !== 'R') g.connect(m, 0, 0);
+    if (ear !== 'L') g.connect(m, 0, 1);
+    osc.connect(g); m.connect(ctx.destination);
+    g.gain.setTargetAtTime(gainOf(level), ctx.currentTime, 0.03);
+    osc.start();
+    voice = { osc, g, m };
+    clearTimeout(autoT); autoT = setTimeout(stopAll, 30000);
+  }
+  function endVoice(quick) {
+    if (!voice) return;
+    const v = voice; voice = null;
+    const t = ctx.currentTime;
+    try {
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.setTargetAtTime(0, t, 0.02);
+    } catch (e) {}
+    setTimeout(() => {
+      try { v.osc.stop(); } catch (e) {}
+      try { v.osc.disconnect(); v.g.disconnect(); v.m.disconnect(); } catch (e) {}
+    }, quick ? 100 : 140);
+  }
+  function stopAll() { clearTimeout(autoT); endVoice(); render(); }
+
+  /* ---- 표시 ---- */
+  function render() {
+    const playing = !!voice;
+    const stage = $('#stage');
+    stage.style.setProperty('--sc', EAR_COL[ear]);
+    stage.classList.toggle('off', !playing);
+
+    const khz = $('#khz');
+    khz.classList.toggle('idle', !playing);
+    if (playing) {
+      khz.innerHTML = fmtK(freq) + '<small>kHz</small>';
+      $('#hz').textContent = freq.toLocaleString('ko-KR') + ' Hz · ' + EAR_NAME[ear] + ' 귀 재생 중';
+      const hit = FREQS.find(x => x[0] === freq);
+      $('#desc').textContent = hit ? hit[1] : '';
+    } else {
+      khz.textContent = '대기 중';
+      $('#hz').textContent = fmtK(freq) + ' kHz 선택됨 · 재생을 누르세요';
+      $('#desc').textContent = '';
+    }
+    $('#core').textContent = playing ? fmtK(freq) : '♪';
+    const main = $('#main');
+    main.textContent = playing ? '■ 정지' : '▶ ' + fmtK(freq) + ' kHz 재생';
+    main.classList.toggle('stop', playing);
+
+    $('#fine-v').textContent = fmtK(freq) + ' kHz 선택';
+    $('#fine').value = freq;
+
+    document.querySelectorAll('.fb').forEach(b => {
+      if (b.disabled) return;
+      const f = +b.dataset.f, isSel = f === freq, on = playing && isSel;
+      b.classList.toggle('sel', isSel && !playing);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      b.querySelector('.st').textContent = on ? '■ 정지' : '▶ 재생';
+    });
+  }
+  function updateVol() { $('#vol-v').textContent = '음량 ' + Math.round((level - MIN_DB) / (MAX_DB - MIN_DB) * 100) + '%'; }
+
+  /* ---- 구성 ---- */
+  $('#grid').innerHTML = FREQS.map(([f, d]) => {
+    const ok = f <= nyqMax;
+    return `<button class="fb" data-f="${f}" ${ok ? '' : 'disabled'} aria-pressed="false">
+      <span class="k">${f / 1000}<small>kHz</small></span>
+      <span class="h">${f.toLocaleString('ko-KR')} Hz</span>
+      <span class="d">${d}</span>
+      <span class="st">${ok ? '▶ 재생' : '재생 불가'}</span></button>`;
+  }).join('');
+  $('#fine').max = nyqMax;
+  $('#fine-max').textContent = fmtK(nyqMax) + ' kHz';
+  $('#note').textContent = ctx ? '이 기기의 재생 한계는 약 ' + (ctx.sampleRate / 2000).toFixed(1) + 'kHz입니다.' : '이 브라우저는 오디오 재생을 지원하지 않습니다.';
+
+  /* ---- 이벤트 ---- */
+  $('#grid').addEventListener('click', e => {
+    const b = e.target.closest('.fb'); if (!b || b.disabled) return;
+    const f = +b.dataset.f;
+    if (voice && freq === f) { stopAll(); return; }
+    freq = f; startVoice(); render();
+  });
+  $('#main').onclick = () => { if (voice) stopAll(); else { startVoice(); render(); } };
+  $('#fine').oninput = e => {
+    freq = Math.min(+e.target.value, nyqMax);
+    if (voice) voice.osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.01);
+    render();
+  };
+  $('#vol').oninput = e => {
+    level = Math.min(+e.target.value, MAX_DB); updateVol();
+    if (voice) voice.g.gain.setTargetAtTime(gainOf(level), ctx.currentTime, 0.03);
+  };
+  $('#ear').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ear]'); if (!b) return;
+    ear = b.dataset.ear;
+    document.querySelectorAll('#ear button').forEach(x => x.classList.toggle('on', x === b));
+    if (voice) startVoice();
+    render();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && voice) stopAll(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && voice) stopAll(); });
+  window.addEventListener('pagehide', stopAll);
+
+  updateVol(); render();
+})();
+</script>
+</body>
+</html>
